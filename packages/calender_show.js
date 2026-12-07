@@ -825,11 +825,46 @@ function decmSetCssImportant($nodes, props) {
   });
 }
 
+/**
+ * WCAG 1.3.1: FullCalendar v4 puts day-number cells (fc-day-top) in <thead> as <td>.
+ * Accessibility checkers flag that as "Missing Table Header". Promote those cells to
+ * <th scope="col"> and ensure weekday headers also expose scope.
+ */
+function decmFixCalendarTableHeaders($calendarMount) {
+  if (!$calendarMount || !$calendarMount.length) {
+    return;
+  }
+
+  $calendarMount.find('thead td.fc-day-top, thead td.fc-day-header').each(function () {
+    var td = this;
+    if (!td || !td.parentNode || td.tagName === 'TH') {
+      return;
+    }
+    var th = document.createElement('th');
+    for (var i = 0; i < td.attributes.length; i++) {
+      var attr = td.attributes[i];
+      th.setAttribute(attr.name, attr.value);
+    }
+    if (!th.getAttribute('scope')) {
+      th.setAttribute('scope', 'col');
+    }
+    th.innerHTML = td.innerHTML;
+    td.parentNode.replaceChild(th, td);
+  });
+
+  $calendarMount.find('th.fc-day-header, th.fc-col-header-cell, th.fc-day-top').each(function () {
+    if (!this.getAttribute('scope')) {
+      this.setAttribute('scope', 'col');
+    }
+  });
+}
+
 /** Apply Days-of-the-Week design colors after FC v4 paints the header row / list headings. */
 function decmApplyDaysOfWeekDesign($calendarMount, myAjax) {
   if (!$calendarMount || !$calendarMount.length || !myAjax) {
     return;
   }
+  decmFixCalendarTableHeaders($calendarMount);
   var $headers = $calendarMount.find('.fc-day-header');
   if (!$headers.length) {
     $headers = $calendarMount.find('th.fc-col-header-cell');
@@ -2298,6 +2333,7 @@ document.addEventListener("DOMContentLoaded", function () {
       calendarEventsFetchActive = false;
       scheduleHiddenTimeRangeApply(calendar, myAjax, $calendarMount);
       decmClearCalendarLoading($calendarMount);
+      decmFixCalendarTableHeaders($calendarMount);
       decmApplyDaysOfWeekDesign($calendarMount, myAjax);
       decmFixMoreLinkCounts(calendar, $calendarMount, number_event_day);
       decmApplyListViewHiddenDays($calendarMount, hiddenWeekdays);
@@ -2312,6 +2348,7 @@ document.addEventListener("DOMContentLoaded", function () {
     },
 
     datesRender: function (info) {
+      decmFixCalendarTableHeaders($calendarMount);
       decmApplyDaysOfWeekDesign($calendarMount, myAjax);
       if (
         info.view.type === 'timeGridDay' ||
