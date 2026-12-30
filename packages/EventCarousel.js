@@ -36,34 +36,34 @@
             var items = parseInt($(this).attr('data'), 10);
             var itemsTablet = parseInt($(this).attr('data-items-tablet'), 10);
             var itemsPhone = parseInt($(this).attr('data-items-phone'), 10);
-            var loopStatus = $(this).attr('loopstatus') == "1" ? true : false;
-            var show_arrows = $(this).attr('show_arrows') == "on" ? true : false;
+            var loopStatus = String($(this).attr('loopstatus')) === "1" ? true : false;
+            var show_arrows = String($(this).attr('show_arrows')) === "on" ? true : false;
             var show_arrows_phone = "";
             var show_arrows_tablet = ""; //$(this).attr('show_arrows_tablet')=="off" || $(this).attr('show_arrows_tablet') == "" ? false:true;
-            var show_more = $(this).attr('show_arrows_phone') == "" ? true : false;
+            var show_more = String($(this).attr('show_arrows_phone')) === "" ? true : false;
 
-            if ($(this).attr('show_arrows_phone') == "on" || $(this).attr('show_arrows_phone') == "" && $(this).attr('show_arrows') == "on") {
+            if (String($(this).attr('show_arrows_phone')) === "on" || String($(this).attr('show_arrows_phone')) === "" && String($(this).attr('show_arrows')) === "on") {
                 show_arrows_phone = true;
             }
-            if ($(this).attr('show_arrows') == "off" && $(this).attr('show_arrows_phone') == "on") {
+            if (String($(this).attr('show_arrows')) === "off" && String($(this).attr('show_arrows_phone')) === "on") {
                 show_arrows_phone = true;
             }
-            if ($(this).attr('show_arrows') == "on" && $(this).attr('show_arrows_phone') == "off") {
+            if (String($(this).attr('show_arrows')) === "on" && String($(this).attr('show_arrows_phone')) === "off") {
                 show_arrows_phone = false;
             }
-            if ($(this).attr('show_arrows') == "off" && $(this).attr('show_arrows_phone') == "") {
+            if (String($(this).attr('show_arrows')) === "off" && String($(this).attr('show_arrows_phone')) === "") {
                 show_arrows_phone = false;
             }
-            if ($(this).attr('show_arrows_tablet') == "on" || $(this).attr('show_arrows_tablet') == "" && $(this).attr('show_arrows') == "on") {
+            if (String($(this).attr('show_arrows_tablet')) === "on" || String($(this).attr('show_arrows_tablet')) === "" && String($(this).attr('show_arrows')) === "on") {
                 show_arrows_tablet = true;
             }
-            if ($(this).attr('show_arrows') == "off" && $(this).attr('show_arrows_tablet') == "on") {
+            if (String($(this).attr('show_arrows')) === "off" && String($(this).attr('show_arrows_tablet')) === "on") {
                 show_arrows_tablet = true;
             }
-            if ($(this).attr('show_arrows') == "on" && $(this).attr('show_arrows_tablet') == "off") {
+            if (String($(this).attr('show_arrows')) === "on" && String($(this).attr('show_arrows_tablet')) === "off") {
                 show_arrows_tablet = false;
             }
-            if ($(this).attr('show_arrows') == "off" && $(this).attr('show_arrows_tablet') == "") {
+            if (String($(this).attr('show_arrows')) === "off" && String($(this).attr('show_arrows_tablet')) === "") {
                 show_arrows_tablet = false;
             }
 
@@ -71,30 +71,30 @@
             //    show_arrows_phone=true;
             // }
             //var show_arrows_phone = $(this).attr('show_arrows_phone')=="on" || $(this).attr('show_arrows_phone')!="undefined" ? true:$(this).attr('show_arrows')=="off" && $(this).attr('show_arrows_phone') =="on" ?true:$(this).attr('show_arrows')=="on" || $(this).attr('show_arrows_phone') =="off"?false:true;
-            var show_control = $(this).attr('show_control') == "on" ? true : false;
-            var autoplay = $(this).attr('data-autoplay') == "on" ? true : false;
-            var hoverpause = $(this).attr('data-hoverpause') == "on" ? false : true;
-            var mousedrag = $(this).attr('data-mouse-drag') == "on" ? true : false;
-            var touchdrag = $(this).attr('data-touch-drag') == "on" ? true : false;
-            var autowidth = $(this).attr('data-auto-width') == "on" ? true : false;
+            var show_control = String($(this).attr('show_control')) === "on" ? true : false;
+            var autoplay = String($(this).attr('data-autoplay')) === "on" ? true : false;
+            var hoverpause = String($(this).attr('data-hoverpause')) === "on" ? false : true;
+            var mousedrag = String($(this).attr('data-mouse-drag')) === "on" ? true : false;
+            var touchdrag = String($(this).attr('data-touch-drag')) === "on" ? true : false;
+            var autowidth = String($(this).attr('data-auto-width')) === "on" ? true : false;
             var prev_link = $(this).attr('prev_link') || 'Previous';
             var next_link = $(this).attr('next_link') || 'Next';
             var columns_type = $(this).attr('columns_type');
             var layoutType = $(this).attr('data-layout') || '';
             if (layoutType !== 'list') {
-            if (columns_type == "1" && ($(this).attr('image_align') == "topimage_bottomdetail" || $(this).attr('image_align') == "leftimage_rightdetail" || $(this).attr('image_align') == "rightimage_leftdetail")) {
+            if (String(columns_type) === "1" && (String($(this).attr('image_align')) === "topimage_bottomdetail" || String($(this).attr('image_align')) === "leftimage_rightdetail" || String($(this).attr('image_align')) === "rightimage_leftdetail")) {
                 items = 1;
             }
-            if (columns_type == "2" && ($(this).attr('image_align') == "topimage_bottomdetail" || $(this).attr('image_align') == "leftimage_rightdetail" || $(this).attr('image_align') == "rightimage_leftdetail")) {
+            if (String(columns_type) === "2" && (String($(this).attr('image_align')) === "topimage_bottomdetail" || String($(this).attr('image_align')) === "leftimage_rightdetail" || String($(this).attr('image_align')) === "rightimage_leftdetail")) {
                 items = 2;
             }
             }
 
-            var rewind = $(this).attr('data-rewind') == "on" ? true : false;
+            var rewind = String($(this).attr('data-rewind')) === "on" ? true : false;
             //var loop = loopStatus == 'on' ? true : false;
             var slideby = $(this).attr('data-slide-by');
             var autoplay_speed = $(this).attr('data-autoplaytimeout');
-            var lazyload = $(this).attr('data-lazy-load') == "on" ? true : false;
+            var lazyload = String($(this).attr('data-lazy-load')) === "on" ? true : false;
             if (isNaN(items) || items < 1) {
                 items = 3;
             }
