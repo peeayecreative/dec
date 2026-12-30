@@ -33,7 +33,7 @@ function decmGetContentBreakpoint() {
 }
 
 function decmSettingIsEmpty(value) {
-  return value == null || value === '';
+  return (value === null || value === undefined) || value === '';
 }
 
 function decmUnwrapSettingValue(value) {
@@ -63,15 +63,15 @@ function decmResolveResponsiveSetting(myAjax, key) {
     if (!decmSettingIsEmpty(tablet)) {
       return tablet;
     }
-    return desktop == null ? '' : desktop;
+    return (desktop === null || desktop === undefined) ? '' : desktop;
   }
   if (breakpoint === 'tablet') {
     if (!decmSettingIsEmpty(tablet)) {
       return tablet;
     }
-    return desktop == null ? '' : desktop;
+    return (desktop === null || desktop === undefined) ? '' : desktop;
   }
-  return desktop == null ? '' : desktop;
+  return (desktop === null || desktop === undefined) ? '' : desktop;
 }
 
 function decmSanitizeEventNs(id) {
@@ -441,9 +441,9 @@ function decmNormalizeCalendarEvents(raw) {
       return;
     }
     var se = decmSanitizeFcStartEnd(ev.start, ev.end);
-    var id = ev.id != null && String(ev.id) !== ''
+    var id = (ev.id !== null && ev.id !== undefined) && String(ev.id) !== ''
       ? String(ev.id)
-      : (ev.ID != null ? String(ev.ID) : ('decm-' + i));
+      : ((ev.ID !== null && ev.ID !== undefined) ? String(ev.ID) : ('decm-' + i));
     var key = id + '|' + se.start + '|' + se.end;
     if (seen[key]) {
       return;
@@ -453,6 +453,13 @@ function decmNormalizeCalendarEvents(raw) {
     ev.end = se.end;
     ev.id = id;
     ev.allDay = false;
+    // FullCalendar list view needs a top-level url for the title <a href>.
+    if (!ev.url) {
+      var linkUrl = ev.custom_event_link_url || ev.event_url || '';
+      if (linkUrl) {
+        ev.url = linkUrl;
+      }
+    }
     out.push(ev);
   });
   return out;
@@ -635,7 +642,7 @@ function decmIsAllDayEvent(props) {
     return true;
   }
   var startTime = props.event_start_time;
-  return startTime == null || String(startTime).trim() === '';
+  return (startTime === null || startTime === undefined) || String(startTime).trim() === '';
 }
 
 function decmAllDayListTimeText(props) {
@@ -660,7 +667,7 @@ function decmSetListItemTime(info, timeText) {
 
 /** Strip title-link markup; collapse accidental "NameName" doubles. */
 function decmPlainCalendarEventTitle(title) {
-  var text = String(title == null ? '' : title);
+  var text = String((title === null || title === undefined) ? '' : title);
   if (!text) {
     return '';
   }
@@ -696,7 +703,7 @@ function decmNormalizeHiddenWeekdays(raw) {
   var days = [];
   var seen = {};
   function addDay(day) {
-    var named = DECM_WEEKDAY_NAME_TO_INDEX[String(day == null ? '' : day).trim().toLowerCase()];
+    var named = DECM_WEEKDAY_NAME_TO_INDEX[String((day === null || day === undefined) ? '' : day).trim().toLowerCase()];
     var parsed = named !== undefined ? named : parseInt(day, 10);
     if (parsed >= 0 && parsed <= 6 && !seen[parsed]) {
       seen[parsed] = true;
@@ -708,7 +715,7 @@ function decmNormalizeHiddenWeekdays(raw) {
     var i;
     if (asFlags) {
       for (i = 0; i < raw.length; i++) {
-        var flag = String(raw[i] == null ? '' : raw[i]).trim().toLowerCase();
+        var flag = String((raw[i] === null || raw[i] === undefined) ? '' : raw[i]).trim().toLowerCase();
         if (flag !== 'on' && flag !== 'off' && flag !== '1' && flag !== '0' && flag !== '') {
           asFlags = false;
           break;
@@ -717,7 +724,7 @@ function decmNormalizeHiddenWeekdays(raw) {
     }
     if (asFlags) {
       for (i = 0; i < raw.length; i++) {
-        flag = String(raw[i] == null ? '' : raw[i]).trim().toLowerCase();
+        flag = String((raw[i] === null || raw[i] === undefined) ? '' : raw[i]).trim().toLowerCase();
         if (flag === 'on' || flag === '1') {
           addDay(i);
         }
@@ -829,6 +836,8 @@ function decmSetCssImportant($nodes, props) {
  * WCAG 1.3.1: FullCalendar v4 puts day-number cells (fc-day-top) in <thead> as <td>.
  * Accessibility checkers flag that as "Missing Table Header". Promote those cells to
  * <th scope="col"> and ensure weekday headers also expose scope.
+ * Also mark layout-only tables/cells as presentation so checkers do not treat
+ * week background grids (one per calendar row) as data tables missing headers.
  */
 function decmFixCalendarTableHeaders($calendarMount) {
   if (!$calendarMount || !$calendarMount.length) {
@@ -857,6 +866,15 @@ function decmFixCalendarTableHeaders($calendarMount) {
       this.setAttribute('scope', 'col');
     }
   });
+
+  // Layout wrapper only — real weekday headers live in the nested table as <th>.
+  $calendarMount.find('td.fc-head-container').attr('role', 'presentation');
+
+  // Week row grids are layout-only (all <td>, no headers). Mark them so tools like
+  // Accessibility Checker stop reporting one "Missing Table Header" per week row.
+  $calendarMount.find(
+    '.fc-bg table, .fc-content-skeleton table, .fc-mirror-skeleton table, .fc-highlight-skeleton table'
+  ).attr('role', 'presentation');
 }
 
 /** Apply Days-of-the-Week design colors after FC v4 paints the header row / list headings. */
@@ -1252,6 +1270,10 @@ function decmGetTooltipContainer($calendarMount, $moduleRoot) {
 }
 
 function decmDisposeCalendarTooltip(calendarMountEl) {
+  if (calendarMountEl && calendarMountEl.decmTooltipHideTimer) {
+    clearTimeout(calendarMountEl.decmTooltipHideTimer);
+    calendarMountEl.decmTooltipHideTimer = null;
+  }
   if (calendarMountEl) {
     var leftover = calendarMountEl.querySelector('[data-decm-fe-tooltip]');
     if (leftover && leftover.parentNode) {
@@ -1309,6 +1331,10 @@ function decmPlaceCalendarTooltip(tooltip, eventEl, mountEl, viewType) {
 }
 
 function decmCreateCalendarTooltip(calendarMountEl, $calendarMount, $moduleRoot, infoEl, html) {
+  if (calendarMountEl && calendarMountEl.decmTooltipHideTimer) {
+    clearTimeout(calendarMountEl.decmTooltipHideTimer);
+    calendarMountEl.decmTooltipHideTimer = null;
+  }
   decmDisposeAllCalendarTooltips();
   if (!infoEl || !html || !calendarMountEl) {
     return;
@@ -1326,7 +1352,8 @@ function decmCreateCalendarTooltip(calendarMountEl, $calendarMount, $moduleRoot,
   tooltip.innerHTML = html;
   tooltip.style.position = 'absolute';
   tooltip.style.zIndex = '99999';
-  tooltip.style.pointerEvents = 'none';
+  // Allow clicking title / category / website links inside the tooltip.
+  tooltip.style.pointerEvents = 'auto';
   tooltip.style.opacity = '1';
   tooltip.style.visibility = 'visible';
   tooltip.style.display = 'block';
@@ -1350,6 +1377,17 @@ function decmCreateCalendarTooltip(calendarMountEl, $calendarMount, $moduleRoot,
     requestAnimationFrame(place);
   }
 
+  var cancelHide = function () {
+    if (calendarMountEl.decmTooltipHideTimer) {
+      clearTimeout(calendarMountEl.decmTooltipHideTimer);
+      calendarMountEl.decmTooltipHideTimer = null;
+    }
+  };
+  tooltip.addEventListener('mouseenter', cancelHide);
+  tooltip.addEventListener('mouseleave', function () {
+    decmScheduleDisposeCalendarTooltip(calendarMountEl);
+  });
+
   calendarMountEl.decmTooltipInstance = {
     dispose: function () {
       if (tooltip && tooltip.parentNode) {
@@ -1357,6 +1395,19 @@ function decmCreateCalendarTooltip(calendarMountEl, $calendarMount, $moduleRoot,
       }
     }
   };
+}
+
+function decmScheduleDisposeCalendarTooltip(calendarMountEl) {
+  if (!calendarMountEl) {
+    return;
+  }
+  if (calendarMountEl.decmTooltipHideTimer) {
+    clearTimeout(calendarMountEl.decmTooltipHideTimer);
+  }
+  calendarMountEl.decmTooltipHideTimer = setTimeout(function () {
+    calendarMountEl.decmTooltipHideTimer = null;
+    decmDisposeCalendarTooltip(calendarMountEl);
+  }, 180);
 }
 
 function parse12HourTo24(hour, period) {
@@ -1734,8 +1785,8 @@ jQuery(document).ready(function ($) {
   jQuery(window).on('resize', function () {
 
     // var screenWidth = jQuery(this).width();
-    if (jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_3") == true ||
-      jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_4") == true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_5") == true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_6") == true || screen.width < 767) {
+    if (jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_3") === true ||
+      jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_4") === true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_5") === true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_6") === true || screen.width < 767) {
 
       jQuery(".fc-toolbar").css("display", "block");
       jQuery(".fc-day-number").css("font-size", "17px");
@@ -1751,7 +1802,7 @@ jQuery(document).ready(function ($) {
   });
   jQuery('body').on('click', ('button.fc-next-button,button.fc-prev-button'), function () {
     // alert('nextis clicked, do something');
-    if (jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_3") == true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_4") == true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_5") == true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_6") == true || screen.width < 767) {
+    if (jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_3") === true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_4") === true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_5") === true || jQuery(".decm_divi_event_calendar").parent().hasClass("et_pb_column_1_6") === true || screen.width < 767) {
 
       jQuery(".fc-toolbar").css("display", "block");
       jQuery(".fc-day-number").css("font-size", "17px");
@@ -2000,18 +2051,18 @@ document.addEventListener("DOMContentLoaded", function () {
   var tabletListViewOption = calendarConfigSource.calendar_list_view_option_tablet || desktopListViewOption;
   var phoneListViewOption = calendarConfigSource.calendar_list_view_option_phone || tabletListViewOption;
 
-  if (showMonthView == 'on') {
+  if (String(showMonthView) === 'on') {
     calendarView += "dayGridMonth,";
   }
-  if (showWeekView == 'on') {
+  if (String(showWeekView) === 'on') {
     calendarView += "timeGridWeek,";
   }
 
-  if (showDayView == 'on') {
+  if (String(showDayView) === 'on') {
     calendarView += "timeGridDay,";
   }
 
-  if (showListView == 'on') {
+  if (String(showListView) === 'on') {
     calendarView += decmNormalizeListViewOption(desktopListViewOption);
     if (!calendarView.endsWith(',')) {
       calendarView += ',';
@@ -2034,40 +2085,40 @@ document.addEventListener("DOMContentLoaded", function () {
   // Tablet views - use tablet values if set, otherwise fall back to desktop values
   // If tablet value is explicitly 'off', don't show even if desktop is 'on'
   var showMonthViewTablet = false;
-  if (myAjax.show_month_view_button_tablet == 'on') {
+  if (String(myAjax.show_month_view_button_tablet) === 'on') {
     showMonthViewTablet = true;
-  } else if (myAjax.show_month_view_button_tablet == 'off') {
+  } else if (String(myAjax.show_month_view_button_tablet) === 'off') {
     showMonthViewTablet = false;
   } else {
     // Empty or undefined - fall back to desktop value
-    showMonthViewTablet = (showMonthView == 'on');
+    showMonthViewTablet = (String(showMonthView) === 'on');
   }
   
   var showWeekViewTablet = false;
-  if (myAjax.show_week_view_button_tablet == 'on') {
+  if (String(myAjax.show_week_view_button_tablet) === 'on') {
     showWeekViewTablet = true;
-  } else if (myAjax.show_week_view_button_tablet == 'off') {
+  } else if (String(myAjax.show_week_view_button_tablet) === 'off') {
     showWeekViewTablet = false;
   } else {
-    showWeekViewTablet = (showWeekView == 'on');
+    showWeekViewTablet = (String(showWeekView) === 'on');
   }
   
   var showDayViewTablet = false;
-  if (myAjax.show_day_view_button_tablet == 'on') {
+  if (String(myAjax.show_day_view_button_tablet) === 'on') {
     showDayViewTablet = true;
-  } else if (myAjax.show_day_view_button_tablet == 'off') {
+  } else if (String(myAjax.show_day_view_button_tablet) === 'off') {
     showDayViewTablet = false;
   } else {
-    showDayViewTablet = (showDayView == 'on');
+    showDayViewTablet = (String(showDayView) === 'on');
   }
   
   var showListViewTablet = false;
-  if (myAjax.show_list_view_button_tablet == 'on') {
+  if (String(myAjax.show_list_view_button_tablet) === 'on') {
     showListViewTablet = true;
-  } else if (myAjax.show_list_view_button_tablet == 'off') {
+  } else if (String(myAjax.show_list_view_button_tablet) === 'off') {
     showListViewTablet = false;
   } else {
-    showListViewTablet = (showListView == 'on');
+    showListViewTablet = (String(showListView) === 'on');
   }
 
   // Get the default view for tablet to ensure it's included even if button is off
@@ -2075,12 +2126,12 @@ document.addEventListener("DOMContentLoaded", function () {
   if (myAjax.calendar_default_view_tablet && myAjax.calendar_default_view_tablet !== '') {
     tabletDefaultView = myAjax.calendar_default_view_tablet;
     // If it's a list view, use the list view option
-    if (tabletDefaultView == "listWeek" || tabletDefaultView == "listMonth" || tabletDefaultView == "listYear") {
+    if (String(tabletDefaultView) === "listWeek" || String(tabletDefaultView) === "listMonth" || String(tabletDefaultView) === "listYear") {
       tabletDefaultView = decmNormalizeListViewOption(tabletListViewOption);
     }
   } else if (calendarConfigSource.calendar_default_view) {
     tabletDefaultView = calendarConfigSource.calendar_default_view;
-    if (tabletDefaultView == "listWeek" || tabletDefaultView == "listMonth" || tabletDefaultView == "listYear") {
+    if (String(tabletDefaultView) === "listWeek" || String(tabletDefaultView) === "listMonth" || String(tabletDefaultView) === "listYear") {
       tabletDefaultView = decmNormalizeListViewOption(desktopListViewOption);
     }
   }
@@ -2117,40 +2168,40 @@ document.addEventListener("DOMContentLoaded", function () {
   // Phone views - use phone values if set, otherwise fall back to desktop values
   // If phone value is explicitly 'off', don't show even if desktop is 'on'
   var showMonthViewPhone = false;
-  if (myAjax.show_month_view_button_phone == 'on') {
+  if (String(myAjax.show_month_view_button_phone) === 'on') {
     showMonthViewPhone = true;
-  } else if (myAjax.show_month_view_button_phone == 'off') {
+  } else if (String(myAjax.show_month_view_button_phone) === 'off') {
     showMonthViewPhone = false;
   } else {
     // Empty or undefined - fall back to desktop value
-    showMonthViewPhone = (showMonthView == 'on');
+    showMonthViewPhone = (String(showMonthView) === 'on');
   }
   
   var showWeekViewPhone = false;
-  if (myAjax.show_week_view_button_phone == 'on') {
+  if (String(myAjax.show_week_view_button_phone) === 'on') {
     showWeekViewPhone = true;
-  } else if (myAjax.show_week_view_button_phone == 'off') {
+  } else if (String(myAjax.show_week_view_button_phone) === 'off') {
     showWeekViewPhone = false;
   } else {
-    showWeekViewPhone = (showWeekView == 'on');
+    showWeekViewPhone = (String(showWeekView) === 'on');
   }
   
   var showDayViewPhone = false;
-  if (myAjax.show_day_view_button_phone == 'on') {
+  if (String(myAjax.show_day_view_button_phone) === 'on') {
     showDayViewPhone = true;
-  } else if (myAjax.show_day_view_button_phone == 'off') {
+  } else if (String(myAjax.show_day_view_button_phone) === 'off') {
     showDayViewPhone = false;
   } else {
-    showDayViewPhone = (showDayView == 'on');
+    showDayViewPhone = (String(showDayView) === 'on');
   }
   
   var showListViewPhone = false;
-  if (myAjax.show_list_view_button_phone == 'on') {
+  if (String(myAjax.show_list_view_button_phone) === 'on') {
     showListViewPhone = true;
-  } else if (myAjax.show_list_view_button_phone == 'off') {
+  } else if (String(myAjax.show_list_view_button_phone) === 'off') {
     showListViewPhone = false;
   } else {
-    showListViewPhone = (showListView == 'on');
+    showListViewPhone = (String(showListView) === 'on');
   }
 
   // Get the default view for phone to ensure it's included even if button is off
@@ -2158,12 +2209,12 @@ document.addEventListener("DOMContentLoaded", function () {
   if (myAjax.calendar_default_view_phone && myAjax.calendar_default_view_phone !== '') {
     phoneDefaultView = myAjax.calendar_default_view_phone;
     // If it's a list view, use the list view option
-    if (phoneDefaultView == "listWeek" || phoneDefaultView == "listMonth" || phoneDefaultView == "listYear") {
+    if (String(phoneDefaultView) === "listWeek" || String(phoneDefaultView) === "listMonth" || String(phoneDefaultView) === "listYear") {
       phoneDefaultView = decmNormalizeListViewOption(phoneListViewOption);
     }
   } else if (calendarConfigSource.calendar_default_view) {
     phoneDefaultView = calendarConfigSource.calendar_default_view;
-    if (phoneDefaultView == "listWeek" || phoneDefaultView == "listMonth" || phoneDefaultView == "listYear") {
+    if (String(phoneDefaultView) === "listWeek" || String(phoneDefaultView) === "listMonth" || String(phoneDefaultView) === "listYear") {
       phoneDefaultView = decmNormalizeListViewOption(desktopListViewOption);
     }
   }
@@ -2218,7 +2269,7 @@ document.addEventListener("DOMContentLoaded", function () {
   //  console.log(calendarView);
   // console.log(myAjax.button_classes);
 
-  var hide_past_event = decmResolveResponsiveSetting(calendarConfigSource, 'hide_past_event') == "on" ? new Date() : "";
+  var hide_past_event = String(decmResolveResponsiveSetting(calendarConfigSource, 'hide_past_event')) === "on" ? new Date() : "";
 
   // Function to get the appropriate view buttons based on screen width
   function getResponsiveViewButtons() {
@@ -2242,7 +2293,7 @@ document.addEventListener("DOMContentLoaded", function () {
       || 'dayGridMonth';
 
     // If default view is a list view, use the calendar_list_view_option
-    if (defaultView == "listWeek" || defaultView == "listMonth" || defaultView == "listYear" || defaultView == "listDay") {
+    if (String(defaultView) === "listWeek" || String(defaultView) === "listMonth" || String(defaultView) === "listYear" || String(defaultView) === "listDay") {
       defaultView = decmNormalizeListViewOption(
         decmResolveResponsiveSetting(calendarConfigSource, 'calendar_list_view_option')
         || myAjax.calendar_list_view_option
@@ -2382,7 +2433,7 @@ document.addEventListener("DOMContentLoaded", function () {
 //       console.log("Calendar Start:", startDate.toISOString().slice(0, 10));
 // console.log("Calendar End:", endDate.toISOString().slice(0, 10));
 
-      let show_calendar_thumbnail = myAjax.show_calendar_thumbnail == "on" ? info.event.extendedProps.feature_image_calendar : "";
+      let show_calendar_thumbnail = String(myAjax.show_calendar_thumbnail) === "on" ? info.event.extendedProps.feature_image_calendar : "";
       // let includedCategoriesString = `"${myAjax.included_categories.join(',')}"`;
       // let includedOrganizerString = `"${myAjax.included_organizer.join('|')}"`;
 
@@ -2399,24 +2450,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
       //  console.log(myAjax.hide_calendar_event_multi_days);
 
-      if (decmIsNarrowColumn($moduleRoot) && calendar.view.type != 'timeGridDay') {
+      if (decmIsNarrowColumn($moduleRoot) && String(calendar.view.type) !== 'timeGridDay') {
         jQuery(info.el).children(".fc-content").css("visibility", "hidden").css("width", "10px").css("height", "10px");
       }
-      if (calendar.view.type == 'timeGridDay' && screen.width < 767) {
+      if (String(calendar.view.type) === 'timeGridDay' && screen.width < 767) {
         jQuery(info.el).children(".fc-content").attr('style', "visibility: visible !important").css("width", "auto").css("height", "auto");
 
       }
       else { jQuery(info.el).children(".fc-content").css("visibility", "visible").css("width", "auto").css("height", "auto"); }
-      if ((calendar.view.type == 'dayGridMonth' || calendar.view.type == 'timeGridWeek' || calendar.view.type == 'timeGridDay') && info.el.querySelector('.fc-title')) {
+      if ((String(calendar.view.type) === 'dayGridMonth' || String(calendar.view.type) === 'timeGridWeek' || String(calendar.view.type) === 'timeGridDay') && info.el.querySelector('.fc-title')) {
 
-        if (info.event.extendedProps.event_start_time == null) {
+        if ((info.event.extendedProps.event_start_time === null || info.event.extendedProps.event_start_time === undefined)) {
           // if (myAjax.show_calendar_event_date_tablet == "on" || myAjax.show_calendar_event_date_tablet == "") {
           //   info.el.querySelector('.fc-title').innerHTML = myAjax.show_calendar_event_date_tablet == "on" ? show_calendar_thumbnail+'<span class="fc-calendar-time">' + info.event.extendedProps.allDayEvent + '</span><br><span class="fc-calendar-title">' + info.event.title + "</span>" : '<span class="fc-calendar-title">' + info.event.title + "</span>";
           // }
           // if (myAjax.show_calendar_event_date_phone == "on" || myAjax.show_calendar_event_date_phone == "") {
           //   info.el.querySelector('.fc-title').innerHTML = myAjax.show_calendar_event_date_phone == "on" ? show_calendar_thumbnail+'<span class="fc-calendar-time">' + info.event.extendedProps.allDayEvent + '</span><br><span class="fc-calendar-title">' + info.event.title + "</span>" : '<span class="fc-calendar-title">' + info.event.title + "</span>";
           // }
-          if (myAjax.hide_calendar_event_all_day == "on") {
+          if (String(myAjax.hide_calendar_event_all_day) === "on") {
             //info.el.querySelector('.fc-title').innerHTML =show_calendar_thumbnail+ '<span class="fc-calendar-time">' + info.event.extendedProps.allDayEvent + '</span><br><span class="fc-calendar-title">' + info.event.title + "</span>";
             info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail + '<span class="fc-calendar-title">' + info.event.title + "</span>";
           }
@@ -2426,25 +2477,25 @@ document.addEventListener("DOMContentLoaded", function () {
             // info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail+ '<span class="fc-calendar-title">' + info.event.title + "</span>" ;
           }
         }
-        if ((info.event.extendedProps.event_start_time != null)) {
+        if (((info.event.extendedProps.event_start_time !== null && info.event.extendedProps.event_start_time !== undefined))) {
 
-          if (myAjax.hide_calendar_event_multi_days == "on" && info.event.extendedProps.event_end_date != "") {
+          if (String(myAjax.hide_calendar_event_multi_days) === "on" && String(info.event.extendedProps.event_end_date) !== "") {
             info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail + '<span class="fc-calendar-title">' + info.event.title + "</span>";
             //  info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail+'<span class="fc-calendar-time">' + info.event.extendedProps.event_start_time + info.event.extendedProps.event_end_time + '</span><br><span class="fc-calendar-title">' + info.event.title + "</span>";
           }
-          else if (myAjax.hide_calendar_event_multi_days == "off" && info.event.extendedProps.event_end_date != "") {
+          else if (String(myAjax.hide_calendar_event_multi_days) === "off" && String(info.event.extendedProps.event_end_date) !== "") {
             info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail + '<span class="fc-calendar-time">' + decmGetEventTimeDisplay(myAjax, info.event.extendedProps) + '</span><br><span class="fc-calendar-title">' + info.event.title + "</span>";
             // info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail+ '<span class="fc-calendar-title">' + info.event.title + "</span>" ;
           }
-          if (myAjax.show_calendar_event_date == "off" && info.event.extendedProps.event_end_date == "") {
-            if (myAjax.show_event_end_date == "on") {
+          if (String(myAjax.show_calendar_event_date) === "off" && String(info.event.extendedProps.event_end_date) === "") {
+            if (String(myAjax.show_event_end_date) === "on") {
               info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail + '<span class="fc-calendar-time">' + info.event.extendedProps.event_end_time + '</span><br><span class="fc-calendar-title">' + info.event.title + "</span>";
             } else {
 
               info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail + '<span class="fc-calendar-title">' + info.event.title + "</span>";
             }
           }
-          else if (myAjax.show_calendar_event_date == "on" && info.event.extendedProps.event_end_date == "") {
+          else if (String(myAjax.show_calendar_event_date) === "on" && String(info.event.extendedProps.event_end_date) === "") {
             info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail + '<span class="fc-calendar-time">' + decmGetEventTimeDisplay(myAjax, info.event.extendedProps) + '</span><br><span class="fc-calendar-title">' + info.event.title + "</span>";
             // info.el.querySelector('.fc-title').innerHTML = show_calendar_thumbnail+ '<span class="fc-calendar-title">' + info.event.title + "</span>" ;
           }
@@ -2463,10 +2514,10 @@ document.addEventListener("DOMContentLoaded", function () {
           let timeZoneHtml = myAjax.show_time_zone_on_calendar === "on" ? '<span class="fc-calendar-show-time-zone">' + info.event.extendedProps.show_time_zone_on_calendar + '</span><br>' : "";
 
 
-          if (eventStartTime != null ) {
+          if ((eventStartTime !== null && eventStartTime !== undefined) ) {
             eventTimeHtml = '<span class="fc-calendar-time">' + decmGetEventTimeDisplay(myAjax, info.event.extendedProps) + '</span><br>';
           }
-          else if(info.event.extendedProps.allDayEvent != null && myAjax.hide_calendar_event_all_day != "on"){
+          else if((info.event.extendedProps.allDayEvent !== null && info.event.extendedProps.allDayEvent !== undefined) && String(myAjax.hide_calendar_event_all_day) !== "on"){
             eventTimeHtml = '<span class="fc-calendar-time">' + info.event.extendedProps.allDayEvent + '</span><br>';
           }
 
@@ -2475,7 +2526,7 @@ document.addEventListener("DOMContentLoaded", function () {
             '<span class="fc-calendar-title">' + info.event.title + '</span>';
         }
 
-        if (myAjax.show_event_venue == "on" && info.event.extendedProps.show_event_venue) {
+        if (String(myAjax.show_event_venue) === "on" && info.event.extendedProps.show_event_venue) {
 
           info.el.querySelector('.fc-title').innerHTML += '<div class="fc-calendar-venue">' + info.event.extendedProps.show_event_venue + '</div>';;
 
@@ -2508,14 +2559,14 @@ document.addEventListener("DOMContentLoaded", function () {
       // if(calendar.view.type=='timeGridWeek'||calendar.view.type=='timeGridDay'){
       //   jQuery("td").first(".fc-widget-content").css('border', 'none');
       // }
-      if (calendar.view.type == 'listWeek' || calendar.view.type == 'listMonth' || calendar.view.type == 'listYear' || calendar.view.type == 'listDay') {
+      if (String(calendar.view.type) === 'listWeek' || String(calendar.view.type) === 'listMonth' || String(calendar.view.type) === 'listYear' || String(calendar.view.type) === 'listDay') {
         var listProps = info.event.extendedProps || {};
         var isAllDayEvent = decmIsAllDayEvent(listProps);
         var listTimeText = '';
         if (isAllDayEvent) {
           // List view always shows the all-day label (VB/FC parity). Hide Time applies to month/week/day chips.
           listTimeText = decmAllDayListTimeText(listProps);
-        } else if (myAjax.show_calendar_event_date != 'off') {
+        } else if (String(myAjax.show_calendar_event_date) !== 'off') {
           // Use the event's clock times on every list-view day, not FC segment times
           // (e.g. 11:00am-4:00pm each day instead of 11:00am-12:00am / all-day / 12:00am-4:00pm).
           listTimeText = decmGetEventTimeDisplay(myAjax, listProps);
@@ -2530,6 +2581,17 @@ document.addEventListener("DOMContentLoaded", function () {
             listTitleCell.appendChild(listLink);
           }
           listLink.textContent = plainListTitle;
+          var listUrl = info.event.url
+            || listProps.custom_event_link_url
+            || listProps.event_url
+            || '';
+          if (listUrl) {
+            listLink.setAttribute('href', listUrl);
+            var listTarget = listProps.custom_event_link_target || '_self';
+            if (listTarget) {
+              listLink.setAttribute('target', listTarget);
+            }
+          }
           Array.prototype.slice.call(listTitleCell.childNodes).forEach(function (node) {
             if (node !== listLink) {
               listTitleCell.removeChild(node);
@@ -2537,7 +2599,7 @@ document.addEventListener("DOMContentLoaded", function () {
           });
         }
       }
-      if (calendar.view.type == 'timeGridDay') {
+      if (String(calendar.view.type) === 'timeGridDay') {
         info.event.start = info.event.extendedProps.event_start_date + "T" + info.event.extendedProps.event_start_time;
       }
 
@@ -2582,10 +2644,14 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!decmShouldShowCalendarTooltip(myAjax) || !nsfields || !nsfields.html) {
         return;
       }
+      if (calendarMountEl.decmTooltipHideTimer) {
+        clearTimeout(calendarMountEl.decmTooltipHideTimer);
+        calendarMountEl.decmTooltipHideTimer = null;
+      }
       decmCreateCalendarTooltip(calendarMountEl, $calendarMount, $moduleRoot, info.el, nsfields.html);
     },
     eventMouseLeave: function () {
-      decmDisposeCalendarTooltip(calendarMountEl);
+      decmScheduleDisposeCalendarTooltip(calendarMountEl);
     },
     
     events: function(info, successCallback, failureCallback) {
