@@ -571,6 +571,9 @@ jQuery(document).ready(function ($) {
             'disable_image_link': '',
             'custom_event_link': '',
             'event_selection': '',
+            'related_event_checkbox': '',
+            'getPostID': '',
+            'event_id_realted': '',
             'dynamic_loop_cat_id': '',
             'dynamic_loop_series_id': '',
             'date_format': '',
@@ -981,7 +984,7 @@ jQuery(document).ready(function ($) {
         params['events_count'] = getResponsiveEventsCount(params);
         // Pagination Type must follow the active breakpoint (tablet/phone overrides).
         params['pagination_type'] = getResponsivePaginationType(params);
-        if (page != '' && page != undefined) {
+        if (String(page) !== '' && (page !== null && page !== undefined)) {
             params['page'] = page;
             // For load more, use the per_page value passed (from load_more_per_page setting)
             // Convert to number to ensure it's used correctly
@@ -996,7 +999,7 @@ jQuery(document).ready(function ($) {
         }
         if (window.decmEventDisplayResponsiveLayout) {
             window.decmEventDisplayResponsiveLayout.applyResponsiveLayoutParams(params);
-        } else if (params.layout == 'grid' || params.layout == 'cover') {
+        } else if (String(params.layout) === 'grid' || String(params.layout) === 'cover') {
             params.layout_type = '';
         }
         // console.log(params);
@@ -1654,7 +1657,7 @@ jQuery(document).ready(function ($) {
                     if (imageLink.showLink && hasImage) {
                         eventHtml += '<a class="dec-image-overlay-url" href="' + imageLink.url + '"' + imageLink.target + '>';
                     }
-                    if (!isFeatureImageOn(params.show_feature_image) || params.layout == 'cover' || !hasImage) {
+                    if (!isFeatureImageOn(params.show_feature_image) || String(params.layout) === 'cover' || !hasImage) {
                         // Skip feature-image when no image - avoids empty tribe-events-event-image div
                     } else {
                         eventHtml += '<div class="feature-image">';
@@ -1768,7 +1771,7 @@ jQuery(document).ready(function ($) {
                             eventHtml += '</div>';
                         }
                     } else {
-                        if (params.layout === 'grid' || params.layout == 'cover') {
+                        if (params.layout === 'grid' || String(params.layout) === 'cover') {
                             if (params.show_callout_box === 'on') {
                                 if (params.layout === 'cover') {
                                     eventHtml += '<div class="' + params.show_callout_box_class + ' ' + classClout + '">';
@@ -2418,7 +2421,7 @@ jQuery(document).ready(function ($) {
                             }
                             eventHtml += '</div></div>';
                         } else {
-                            if (params.layout === 'grid' || params.layout == 'cover') {
+                            if (params.layout === 'grid' || String(params.layout) === 'cover') {
                                 eventHtml += '<div class="event__show_more_if ' + buttonAlignClass + '" data-button-align-desktop="' + (params.button_align || 'off') + '" data-button-align-tablet="' + (params.button_align_tablet || '') + '" data-button-align-phone="' + (params.button_align_phone || '') + '">';
                                 eventHtml += '<div class="ecs-showdetail dec-more-info-button et_pb_button_wrapper mb-2 ' + buttonAlignClass + moreInfoFullwidthClass + '">';
                                 const buttonLink = getEventButtonLink(event, params);
