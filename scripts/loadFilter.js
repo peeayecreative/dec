@@ -467,8 +467,8 @@ jQuery(function ($) {
 		var classfilter = jQuery(item).attr('class').split(/\s+/);
 
 		jQuery.each(classfilter, function (index, item) {
-			if (module_css_filter != '' && item != '') {
-				if (item == module_css_filter) {
+			if (String(module_css_filter) !== '' && String(item) !== '') {
+				if (item === module_css_filter) {
 					mainClass = "." + item;
 				}
 			} else if (item.match(/decm_event_display_/g) || item.match(/event-display_\d+/g)) {
@@ -855,7 +855,7 @@ jQuery(function ($) {
 			$('#dec-organizer-current-select').html(": " + selectedOrganizer);
 			$('#dec-organizer-current-select').parent().addClass("dec-filter-select");
 			$('.dec-organizer-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('organizer').val(dataId);
@@ -914,7 +914,7 @@ jQuery(function ($) {
 			$('#dec-tag-current-select').html(": " + selectedTag);
 			$('#dec-tag-current-select').parent().addClass("dec-filter-select");
 			$('.dec-tag-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('tag').val(dataId);
@@ -952,7 +952,7 @@ jQuery(function ($) {
 			$('#dec-venue-current-select').parent().addClass("dec-filter-select");
 			$('.dec-venue-remove').css({ "display": "initial" });
 
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('venue').val(dataId);
@@ -987,7 +987,7 @@ jQuery(function ($) {
 			$('#dec-location-current-select').html(": " + selectedLocation);
 			$('#dec-location-current-select').parent().addClass("dec-filter-select");
 			$('.dec-location-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			//	var dataId = $(this).data("id");
 			findFilterElement('address').val(text);
@@ -1021,7 +1021,7 @@ jQuery(function ($) {
 			$('#dec-time-current-select').html(": " + selectedTime);
 			$('#dec-time-current-select').parent().addClass("dec-filter-select");
 			$('.dec-time-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('time').val(dataId);
@@ -1055,7 +1055,7 @@ jQuery(function ($) {
 			$('#dec-day-current-select').html(": " + selectedDays);
 			$('#dec-day-current-select').parent().addClass("dec-filter-select");
 			$('.dec-day-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('day').val(dataId);
@@ -1089,7 +1089,7 @@ jQuery(function ($) {
 			$('#dec-city-current-select').html(": " + selectedCity);
 			$('#dec-city-current-select').parent().addClass("dec-filter-select");
 			$('.dec-city-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			//	var dataId = $(this).data("id");
 			findFilterElement('city').val(text);
@@ -1122,7 +1122,7 @@ jQuery(function ($) {
 			$('#dec-state-current-select').html(": " + selectedState);
 			$('#dec-state-current-select').parent().addClass("dec-filter-select");
 			$('.dec-state-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			//	var dataId = $(this).data("id");
 			findFilterElement('state').val(text);
@@ -1153,7 +1153,7 @@ jQuery(function ($) {
 			$('#dec-country-current-select').html(": " + selectedCountry);
 			$('#dec-country-current-select').parent().addClass("dec-filter-select");
 			$('.dec-country-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			findFilterElement('country').val(text);
 			$('#dec-country-current-select').html(": " + text);
@@ -1185,7 +1185,7 @@ jQuery(function ($) {
 			$('#dec-month-current-select').html(": " + selectedMonths);
 			$('#dec-month-current-select').parent().addClass("dec-filter-select");
 			$('.dec-month-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('month').val(dataId);
@@ -1219,7 +1219,7 @@ jQuery(function ($) {
 			$('#dec-status-current-select').html(": " + selectedStatus);
 			$('#dec-status-current-select').parent().addClass("dec-filter-select");
 			$('.dec-status-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('status').val(dataId);
@@ -1281,7 +1281,7 @@ jQuery(function ($) {
 			$('#dec-future-past-current-select').html(": " + selectedStatus);
 			$('#dec-future-past-current-select').parent().addClass("dec-filter-select");
 			$('.dec-future-past-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('future-past').val(dataId);
@@ -1311,7 +1311,7 @@ jQuery(function ($) {
 			$('#dec-year-current-select').html(": " + selectedYear);
 			$('#dec-year-current-select').parent().addClass("dec-filter-select");
 			$('.dec-year-remove').css({ "display": "initial" });
-		} else if (jQuery(this).text() != '') {
+		} else if (String(jQuery(this).text()) !== '') {
 			var text = jQuery(this).text();
 			var dataId = $(this).data("id");
 			findFilterElement('year').val(dataId);
@@ -2328,6 +2328,9 @@ jQuery(function ($) {
 		// const e = button;
 		var params = {
 			'event_selection': '',
+			'related_event_checkbox': '',
+			'getPostID': '',
+			'event_id_realted': '',
 			'dynamic_loop_cat_id': '',
 			'dynamic_loop_series_id': '',
 			'date_format': '',
@@ -2831,7 +2834,7 @@ jQuery(function ($) {
 		params['pagination_type'] = getResponsivePaginationType(params);
 		if (window.decmEventDisplayResponsiveLayout) {
 			window.decmEventDisplayResponsiveLayout.applyResponsiveLayoutParams(params);
-		} else if (params.layout == 'grid' || params.layout == 'cover') {
+		} else if (String(params.layout) === 'grid' || String(params.layout) === 'cover') {
 			params.layout_type = '';
 		}
 		var data = params;
@@ -3502,7 +3505,7 @@ jQuery(function ($) {
 					if (imageLink.showLink && hasImage) {
 						eventHtml += '<a class="dec-image-overlay-url" href="' + imageLink.url + '"' + imageLink.target + '>';
 					}
-					if (!isFeatureImageOn(params.show_feature_image) || params.layout == 'cover' || !hasImage) {
+					if (!isFeatureImageOn(params.show_feature_image) || String(params.layout) === 'cover' || !hasImage) {
 						// Skip feature-image when no image - avoids empty tribe-events-event-image div
 					} else {
 						eventHtml += '<div class="feature-image">';
@@ -3617,7 +3620,7 @@ jQuery(function ($) {
 							eventHtml += '</div>';
 						}
 					} else {
-						if (params.layout === 'grid' || params.layout == 'cover') {
+						if (params.layout === 'grid' || String(params.layout) === 'cover') {
 							if (params.show_callout_box === 'on') {
 								if (params.layout === 'cover') {
 									eventHtml += '<div class="' + params.show_callout_box_class + ' ' + classClout + '">';
@@ -4249,7 +4252,7 @@ jQuery(function ($) {
 							}
 							eventHtml += '</div></div>';
 						} else {
-							if (params.layout === 'grid' || params.layout == 'cover') {
+							if (params.layout === 'grid' || String(params.layout) === 'cover') {
 								eventHtml += '<div class="event__show_more_if ' + buttonAlignClass + '" data-button-align-desktop="' + (params.button_align || 'off') + '" data-button-align-tablet="' + (params.button_align_tablet || '') + '" data-button-align-phone="' + (params.button_align_phone || '') + '">';
 								eventHtml += '<div class="ecs-showdetail dec-more-info-button et_pb_button_wrapper mb-2 ' + buttonAlignClass + moreInfoFullwidthClass + '">';
 								const buttonLink = getEventButtonLink(event, params);
